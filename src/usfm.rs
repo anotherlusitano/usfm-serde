@@ -1,16 +1,13 @@
 mod identifier;
 
-use rkyv::{Archive, Deserialize, Serialize};
-use std::{cmp, fmt, hash};
+use serde::{Deserialize, Serialize};
 
-#[derive(Debug, PartialEq, Eq, Hash, Archive, Serialize, Deserialize)]
-#[rkyv(derive(Debug, PartialEq, Eq, Hash))]
+#[derive(Debug, PartialEq, Eq, Hash, Serialize, Deserialize)]
 pub struct Book {
     pub contents: Vec<BookContents>,
 }
 
-#[derive(Debug, PartialEq, Eq, Hash, Archive, Serialize, Deserialize)]
-#[rkyv(derive(Debug, PartialEq, Eq, Hash))]
+#[derive(Debug, PartialEq, Eq, Hash, Serialize, Deserialize)]
 pub enum BookContents {
     Id {
         code: BookIdentifier,
@@ -27,8 +24,7 @@ pub enum BookContents {
     Empty(EmptyType),
 }
 
-#[derive(Debug, PartialEq, Eq, Hash, Archive, Serialize, Deserialize)]
-#[rkyv(derive(Debug, PartialEq, Eq, Hash))]
+#[derive(Debug, PartialEq, Eq, Hash, Serialize, Deserialize)]
 pub enum ParagraphContents {
     Verse(u16),
     Line(String),
@@ -37,8 +33,7 @@ pub enum ParagraphContents {
     CrossRef(CrossRef),
 }
 
-#[derive(Debug, PartialEq, Eq, Hash, Archive, Serialize, Deserialize)]
-#[rkyv(derive(Debug, PartialEq, Eq, Hash))]
+#[derive(Debug, PartialEq, Eq, Hash, Serialize, Deserialize)]
 pub enum ElementContents {
     Line(String),
     Character(Character),
@@ -46,104 +41,77 @@ pub enum ElementContents {
     CrossRef(CrossRef),
 }
 
-#[derive(Debug, PartialEq, Eq, Hash, Archive, Serialize, Deserialize)]
-#[rkyv(derive(Debug, PartialEq, Eq, Hash))]
+#[derive(Debug, PartialEq, Eq, Hash, Serialize, Deserialize)]
 pub enum CharacterContents {
     Line(String),
     Character(Character),
 }
 
-#[derive(Debug, PartialEq, Eq, Hash, Archive, Serialize, Deserialize)]
-#[rkyv(derive(Debug, PartialEq, Eq, Hash))]
+#[derive(Debug, PartialEq, Eq, Hash, Serialize, Deserialize)]
 pub enum FootnoteElement {
     Reference(NoteReference),
     Element(NoteElement<FootnoteElementStyle>),
 }
 
-#[derive(Debug, PartialEq, Eq, Hash, Archive, Serialize, Deserialize)]
-#[rkyv(derive(Debug, PartialEq, Eq, Hash))]
+#[derive(Debug, PartialEq, Eq, Hash, Serialize, Deserialize)]
 pub enum CrossRefElement {
     Reference(NoteReference),
     Element(NoteElement<CrossRefElementStyle>),
 }
 
-#[derive(Debug, PartialEq, Eq, Hash, Archive, Serialize, Deserialize)]
-#[rkyv(derive(Debug, PartialEq, Eq, Hash))]
+#[derive(Debug, PartialEq, Eq, Hash, Serialize, Deserialize)]
 pub struct Paragraph {
     pub style: ParagraphStyle,
     pub contents: Vec<ParagraphContents>,
 }
 
-#[derive(Debug, PartialEq, Eq, Hash, Archive, Serialize, Deserialize)]
-#[rkyv(derive(Debug, PartialEq, Eq, Hash))]
+#[derive(Debug, PartialEq, Eq, Hash, Serialize, Deserialize)]
 pub struct Poetry {
     pub style: PoetryStyle,
     pub contents: Vec<ParagraphContents>,
 }
 
-#[derive(Debug, PartialEq, Eq, Hash, Archive, Serialize, Deserialize)]
-#[rkyv(derive(Debug, PartialEq, Eq, Hash))]
+#[derive(Debug, PartialEq, Eq, Hash, Serialize, Deserialize)]
 pub struct Element {
     pub ty: ElementType,
     pub contents: Vec<ElementContents>,
 }
 
-#[derive(Debug, PartialEq, Eq, Hash, Archive, Serialize, Deserialize)]
-#[rkyv(derive(Debug, PartialEq, Eq, Hash))]
-#[rkyv(serialize_bounds(
-    __S: rkyv::ser::Writer + rkyv::ser::Allocator,
-    __S::Error: rkyv::rancor::Source,
-))]
-#[rkyv(deserialize_bounds(__D::Error: rkyv::rancor::Source))]
-#[rkyv(bytecheck(
-    bounds(
-        __C: rkyv::validation::ArchiveContext,
-        __C::Error: rkyv::rancor::Source,
-    )
-))]
+#[derive(Debug, PartialEq, Eq, Hash, Serialize, Deserialize)]
 pub struct Character {
     pub ty: CharacterType,
-    #[rkyv(omit_bounds)]
     pub contents: Vec<CharacterContents>,
     pub attributes: Vec<(String, String)>,
 }
 
-#[derive(Debug, PartialEq, Eq, Hash, Archive, Serialize, Deserialize)]
-#[rkyv(derive(Debug, PartialEq, Eq, Hash))]
+#[derive(Debug, PartialEq, Eq, Hash, Serialize, Deserialize)]
 pub struct Footnote {
     pub style: FootnoteStyle,
     pub caller: Caller,
     pub elements: Vec<FootnoteElement>,
 }
 
-#[derive(Debug, PartialEq, Eq, Hash, Archive, Serialize, Deserialize)]
-#[rkyv(derive(Debug, PartialEq, Eq, Hash))]
+#[derive(Debug, PartialEq, Eq, Hash, Serialize, Deserialize)]
 pub struct CrossRef {
     pub style: CrossRefStyle,
     pub caller: Caller,
     pub elements: Vec<CrossRefElement>,
 }
 
-#[derive(Debug, PartialEq, Eq, Hash, Archive, Serialize, Deserialize)]
-#[rkyv(derive(Debug, PartialEq, Eq, Hash))]
+#[derive(Debug, PartialEq, Eq, Hash, Serialize, Deserialize)]
 pub struct NoteReference {
     pub chapter: u16,
     pub separator: char,
     pub verse: u16,
 }
 
-#[derive(Debug, PartialEq, Eq, Hash, Archive, Serialize, Deserialize)]
-#[rkyv(derive(Debug, PartialEq, Eq, Hash))]
-pub struct NoteElement<NoteStyle: Archive>
-where
-    <NoteStyle as Archive>::Archived: fmt::Debug + cmp::Eq + hash::Hash,
-{
+#[derive(Debug, PartialEq, Eq, Hash, Serialize, Deserialize)]
+pub struct NoteElement<NoteStyle> {
     pub style: NoteStyle,
     pub contents: Vec<CharacterContents>,
 }
 
-#[derive(Debug, PartialEq, Eq, Clone, Hash, Archive, Serialize, Deserialize)]
-#[rkyv(derive(Debug, PartialEq, Eq, Clone, Hash))]
+#[derive(Debug, PartialEq, Eq, Clone, Hash, Serialize, Deserialize)]
 pub enum FootnoteElementStyle {
     Reference,
     TranslationQuote,
@@ -157,8 +125,7 @@ pub enum FootnoteElementStyle {
     ReferenceMark,
 }
 
-#[derive(Debug, PartialEq, Eq, Clone, Hash, Archive, Serialize, Deserialize)]
-#[rkyv(derive(Debug, PartialEq, Eq, Clone, Hash))]
+#[derive(Debug, PartialEq, Eq, Clone, Hash, Serialize, Deserialize)]
 pub enum CrossRefElementStyle {
     Reference,
     Keyword,
@@ -172,8 +139,7 @@ pub enum CrossRefElementStyle {
     InlineQuote,
 }
 
-#[derive(Debug, PartialEq, Eq, Clone, Hash, Archive, Serialize, Deserialize)]
-#[rkyv(derive(Debug, PartialEq, Eq, Clone, Hash))]
+#[derive(Debug, PartialEq, Eq, Clone, Hash, Serialize, Deserialize)]
 pub enum CharacterType {
     IntroOutline,
     IntroQuote,
@@ -217,21 +183,18 @@ pub enum CharacterType {
     Link,
 }
 
-#[derive(Debug, PartialEq, Eq, Clone, Hash, Archive, Serialize, Deserialize)]
-#[rkyv(derive(Debug, PartialEq, Eq, Clone, Hash))]
+#[derive(Debug, PartialEq, Eq, Clone, Hash, Serialize, Deserialize)]
 pub enum FootnoteStyle {
     Footnote,
     Endnote,
 }
 
-#[derive(Debug, PartialEq, Eq, Clone, Hash, Archive, Serialize, Deserialize)]
-#[rkyv(derive(Debug, PartialEq, Eq, Clone, Hash))]
+#[derive(Debug, PartialEq, Eq, Clone, Hash, Serialize, Deserialize)]
 pub enum CrossRefStyle {
     CrossRef,
 }
 
-#[derive(Debug, PartialEq, Eq, Clone, Hash, Archive, Serialize, Deserialize)]
-#[rkyv(derive(Debug, PartialEq, Eq, Clone, Hash))]
+#[derive(Debug, PartialEq, Eq, Clone, Hash, Serialize, Deserialize)]
 pub enum ParagraphStyle {
     Normal,
     Margin,
@@ -250,8 +213,7 @@ pub enum ParagraphStyle {
     LiturgicalNote,
 }
 
-#[derive(Debug, PartialEq, Eq, Clone, Hash, Archive, Serialize, Deserialize)]
-#[rkyv(derive(Debug, PartialEq, Eq, Clone, Hash))]
+#[derive(Debug, PartialEq, Eq, Clone, Hash, Serialize, Deserialize)]
 pub enum PoetryStyle {
     Normal(u8),
     Right,
@@ -261,8 +223,7 @@ pub enum PoetryStyle {
     Descriptive,
 }
 
-#[derive(Debug, PartialEq, Eq, Clone, Hash, Archive, Serialize, Deserialize)]
-#[rkyv(derive(Debug, PartialEq, Eq, Clone, Hash))]
+#[derive(Debug, PartialEq, Eq, Clone, Hash, Serialize, Deserialize)]
 pub enum ElementType {
     Remark,
     Header,
@@ -304,23 +265,20 @@ pub enum ElementType {
     Division(u8),
 }
 
-#[derive(Debug, PartialEq, Eq, Clone, Hash, Archive, Serialize, Deserialize)]
-#[rkyv(derive(Debug, PartialEq, Eq, Clone, Hash))]
+#[derive(Debug, PartialEq, Eq, Clone, Hash, Serialize, Deserialize)]
 pub enum EmptyType {
     Blank,
     PageBreak,
 }
 
-#[derive(Debug, PartialEq, Eq, Clone, Hash, Archive, Serialize, Deserialize)]
-#[rkyv(derive(Debug, PartialEq, Eq, Clone, Hash))]
+#[derive(Debug, PartialEq, Eq, Clone, Hash, Serialize, Deserialize)]
 pub enum Caller {
     Auto,
     None,
     Some(char),
 }
 
-#[derive(Debug, PartialEq, Eq, Clone, Hash, Archive, Serialize, Deserialize)]
-#[rkyv(derive(Debug, PartialEq, Eq, Clone, Hash))]
+#[derive(Debug, PartialEq, Eq, Clone, Hash, Serialize, Deserialize)]
 pub enum BookIdentifier {
     Genesis,
     Exodus,
@@ -443,8 +401,7 @@ pub enum BookIdentifier {
     ExtraG,
 }
 
-#[derive(Debug, PartialEq, Eq, Clone, Hash, Archive, Serialize, Deserialize)]
-#[rkyv(derive(Debug, PartialEq, Eq, Clone, Hash))]
+#[derive(Debug, PartialEq, Eq, Clone, Hash, Serialize, Deserialize)]
 pub enum BookEncoding {
     CP1252,
     CP1251,

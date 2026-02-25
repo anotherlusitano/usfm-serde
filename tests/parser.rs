@@ -1,5 +1,4 @@
 extern crate usfm;
-use rkyv::{deserialize, rancor::Error};
 use std::{fs::read_to_string, path::PathBuf};
 use usfm::*;
 
@@ -57,15 +56,6 @@ fn parse_web_genesis() -> Book {
 fn web_genesis() {
     let genesis = parse_web_genesis();
     assert_web_genesis(&genesis);
-}
-
-#[test]
-fn rkyv_web_genesis() {
-    let genesis = parse_web_genesis();
-    let bytes = rkyv::to_bytes::<Error>(&genesis).unwrap();
-    let archived = rkyv::access::<ArchivedBook, Error>(&bytes).unwrap();
-    let genesis = &deserialize::<_, Error>(archived).unwrap();
-    assert_web_genesis(genesis);
 }
 
 #[test]

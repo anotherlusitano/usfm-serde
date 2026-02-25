@@ -8,9 +8,10 @@ edition = "2024"
 repository = "https://github.com/rowanclarke/usfm"
 readme = "README.md"
 keywords = ["scripture", "bible", "usfm", "format"]
- 
+
 [dependencies]
 pest = "2.7.13"
 pest-ast = "0.3.4"
 pest_derive = "2.7.13"
-rkyv = "0.8.10"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"

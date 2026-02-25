@@ -1,4 +1,4 @@
-use super::{ArchivedBookIdentifier, BookIdentifier};
+use super::BookIdentifier;
 
 macro_rules! id {
     ($ty:ident) => {
@@ -129,4 +129,3 @@ macro_rules! id {
 }
 
 id!(BookIdentifier);
-id!(ArchivedBookIdentifier);
