@@ -172,6 +172,12 @@ pub enum CrossRefElementStyle {
     InlineQuote,
 }
 
+impl fmt::Display for CrossRefElementStyle {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        write!(f, "{:?}", self)
+    }
+}
+
 #[derive(Debug, PartialEq, Eq, Clone, Hash, Archive, Serialize, Deserialize)]
 #[rkyv(derive(Debug, PartialEq, Eq, Clone, Hash))]
 pub enum CharacterType {
@@ -215,6 +221,12 @@ pub enum CharacterType {
     HebrewWord,
     AramaicWord,
     Link,
+}
+
+impl fmt::Display for CharacterType {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        write!(f, "{:?}", self)
+    }
 }
 
 #[derive(Debug, PartialEq, Eq, Clone, Hash, Archive, Serialize, Deserialize)]
@@ -443,6 +455,12 @@ pub enum BookIdentifier {
     ExtraG,
 }
 
+impl fmt::Display for BookIdentifier {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        write!(f, "{:?}", self)
+    }
+}
+
 #[derive(Debug, PartialEq, Eq, Clone, Hash, Archive, Serialize, Deserialize)]
 #[rkyv(derive(Debug, PartialEq, Eq, Clone, Hash))]
 pub enum BookEncoding {
@@ -450,4 +468,10 @@ pub enum BookEncoding {
     CP1251,
     UTF8,
     UTF16,
+}
+
+impl fmt::Display for BookEncoding {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        write!(f, "{:?}", self)
+    }
 }
